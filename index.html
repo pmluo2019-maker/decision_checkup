@@ -1,0 +1,557 @@
+<!-- 决策体检 · Decision Check-up — 基于王嘉陵《决策思维》GPA·IPO 框架 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>决策体检</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#13151C; --ink-2:#191C25; --ink-3:#222632; --line:#2C313F;
+    --brass:#C9A24B; --brass-2:#E2C173; --brass-dim:#6E5E33;
+    --ember:#D2865A; --ember-2:#D9663F; --ember-bg:#2A1B14;
+    --text:#E8E6DF; --mist:#9AA0AD; --mist-2:#6E7480;
+    --ui:"Space Grotesk", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --cn:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Space Grotesk", sans-serif;
+    --serif:"Spectral", "Songti SC", Georgia, serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; height:100%}
+  body{
+    background:radial-gradient(120% 60% at 50% -8%, #1B1E29 0%, var(--ink) 56%) fixed, var(--ink);
+    color:var(--text); font-family:var(--cn); font-size:15px; line-height:1.55;
+    -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
+  }
+  .app{max-width:440px; margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; position:relative}
+
+  /* 头部 */
+  .top{padding:calc(env(safe-area-inset-top) + 14px) 18px 12px; position:sticky; top:0; z-index:20;
+       background:linear-gradient(var(--ink) 72%, transparent)}
+  .brand{display:flex; align-items:center; gap:9px}
+  .brand .mark{width:26px; height:26px; border-radius:7px; border:1.5px solid var(--brass);
+    display:grid; place-items:center; color:var(--brass); font-family:var(--ui); font-weight:700; font-size:13px;
+    box-shadow:0 0 0 3px rgba(201,162,75,.08)}
+  .brand h1{font-size:16px; margin:0; font-weight:600; letter-spacing:.3px}
+  .brand .tagx{margin-left:auto; font-family:var(--ui); font-size:10px; letter-spacing:1.5px; color:var(--mist-2)}
+
+  /* 输入屏 */
+  .intro{padding:22px 20px 0; flex:1; display:flex; flex-direction:column}
+  .intro .eye{font-family:var(--ui); font-size:11px; letter-spacing:2px; color:var(--brass); margin-bottom:13px}
+  .intro h2{font-weight:600; font-size:24px; line-height:1.4; margin:0 0 11px}
+  .intro h2 em{font-style:normal; color:var(--brass-2)}
+  .intro p{color:var(--mist); font-size:13.5px; line-height:1.7; margin:0 0 18px}
+  .draftbox{position:relative; background:var(--ink-2); border:1px solid var(--line); border-radius:14px; padding:14px 14px 8px}
+  .draftbox textarea{width:100%; border:none; outline:none; background:transparent; color:var(--text);
+    font-family:var(--cn); font-size:15px; line-height:1.7; resize:none; min-height:150px; max-height:46vh}
+  .draftbox textarea::placeholder{color:var(--mist-2)}
+  .draftbox .barrow{display:flex; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--line); margin-top:6px}
+  .draftbox .hint{font-size:11px; color:var(--mist-2); flex:1}
+  .mic{width:36px; height:36px; flex:none; border-radius:50%; cursor:pointer; background:transparent;
+    border:1px solid var(--line); color:var(--mist); display:grid; place-items:center; transition:.18s}
+  .mic:active:not(:disabled){transform:scale(.9)} .mic:disabled{opacity:.4; cursor:default}
+  .mic.rec{background:var(--ember); border-color:var(--ember); color:#1A1710; animation:micpulse 1.3s infinite}
+  @keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(210,134,90,.5)}70%{box-shadow:0 0 0 9px rgba(210,134,90,0)}100%{box-shadow:0 0 0 0 rgba(210,134,90,0)}}
+  .introfoot{margin-top:auto; padding:16px 0 calc(env(safe-area-inset-bottom) + 16px)}
+  .row2{display:flex; gap:10px}
+  .btn-primary{flex:1; border:none; cursor:pointer; font-family:var(--cn); background:var(--brass); color:#1A1710;
+    font-weight:600; font-size:16px; padding:15px; border-radius:14px; transition:.18s}
+  .btn-primary:active{transform:scale(.985)} .btn-primary:disabled{background:var(--ink-3); color:var(--mist-2)}
+  .btn-ghost{border:1px solid var(--line); cursor:pointer; font-family:var(--cn); background:transparent; color:var(--mist);
+    font-size:14px; padding:15px 18px; border-radius:14px; transition:.18s}
+  .btn-ghost:active{background:var(--ink-2)}
+  .credit{text-align:center; font-size:10.5px; color:var(--mist-2); margin-top:12px}
+
+  /* 加载屏 */
+  .loading{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px; gap:22px}
+  .scanner{width:62px; height:62px; border-radius:16px; border:1.5px solid var(--brass-dim); position:relative; overflow:hidden}
+  .scanner::after{content:""; position:absolute; left:0; right:0; height:30%; background:linear-gradient(transparent, rgba(201,162,75,.5));
+    animation:scan 1.4s ease-in-out infinite}
+  @keyframes scan{0%{top:-30%}100%{top:100%}}
+  .scanner b{position:absolute; inset:0; display:grid; place-items:center; color:var(--brass); font-family:var(--ui); font-weight:700; font-size:18px}
+  .loadmsg{color:var(--mist); font-size:14px; min-height:20px; transition:.3s}
+
+  /* 结果屏 */
+  .result{padding:6px 16px 0; display:none}
+  .card{background:transparent}
+  .ttl{font-family:var(--serif); font-size:20px; line-height:1.45; font-weight:600; margin:6px 2px 16px; color:var(--text)}
+  .ttl .lab{display:block; font-family:var(--ui); font-size:10px; letter-spacing:2px; color:var(--brass); margin-bottom:6px; font-weight:500}
+
+  /* 总分仪表 */
+  .gauge{display:flex; align-items:center; gap:18px; background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:18px 18px}
+  .gauge .ring{width:92px; height:92px; flex:none; position:relative}
+  .gauge .ring .num{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
+  .gauge .ring .num b{font-family:var(--ui); font-size:28px; font-weight:700; line-height:1}
+  .gauge .ring .num span{font-family:var(--ui); font-size:9px; letter-spacing:1px; color:var(--mist-2); margin-top:2px}
+  .gauge .meta .band{font-size:16px; font-weight:600; margin-bottom:5px}
+  .gauge .meta .verdict{font-size:13px; color:var(--mist); line-height:1.55}
+
+  .seclab{font-family:var(--ui); font-size:10px; letter-spacing:1.5px; color:var(--brass); margin:22px 2px 11px; display:flex; align-items:center; gap:8px}
+  .seclab::after{content:""; flex:1; height:1px; background:var(--line)}
+
+  /* 双轴 */
+  .axiswrap{background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:16px 14px 10px}
+  .axisnums{display:flex; gap:10px; margin-bottom:10px}
+  .axisnums .ax{flex:1; background:var(--ink-3); border-radius:11px; padding:10px 12px}
+  .axisnums .ax .t{font-family:var(--ui); font-size:10px; letter-spacing:.5px; color:var(--mist-2); margin-bottom:4px}
+  .axisnums .ax .v{font-family:var(--ui); font-size:22px; font-weight:700}
+  .axisnums .ax .v small{font-size:11px; color:var(--mist-2); font-weight:500}
+  .quad{display:block; width:100%; max-width:300px; margin:0 auto}
+
+  /* 六维 */
+  .dimgrp{margin-top:6px}
+  .dimgrp .gh{font-family:var(--ui); font-size:10px; letter-spacing:1px; color:var(--mist-2); margin:14px 2px 8px}
+  .dim{background:var(--ink-2); border:1px solid var(--line); border-radius:13px; padding:12px 13px; margin-bottom:9px}
+  .dim.weak{border-color:#4A2E22; background:var(--ember-bg)}
+  .dim .hd{display:flex; align-items:center; gap:9px}
+  .dim .bdg{width:24px; height:24px; flex:none; border-radius:6px; border:1px solid var(--brass-dim); color:var(--brass);
+    display:grid; place-items:center; font-family:var(--ui); font-weight:600; font-size:12px}
+  .dim.weak .bdg{border-color:var(--ember-2); color:var(--ember-2)}
+  .dim .nm{font-size:14px; font-weight:500}
+  .dim .flag{font-size:11px; color:var(--ember-2); font-weight:600; display:flex; align-items:center; gap:3px}
+  .dim .sc{margin-left:auto; font-family:var(--ui); font-weight:700; font-size:17px}
+  .dim .track{height:6px; border-radius:4px; background:var(--ink-3); margin:9px 0 8px; overflow:hidden}
+  .dim .fill{height:100%; border-radius:4px; transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .dim .note{font-size:12.5px; color:var(--mist); line-height:1.55}
+  .s-hi{color:var(--brass-2)} .bg-hi{background:var(--brass-2)}
+  .s-mid{color:var(--brass)} .bg-mid{background:var(--brass)}
+  .s-lo{color:var(--ember-2)} .bg-lo{background:var(--ember-2)}
+
+  /* 陷阱 */
+  .trap{background:var(--ember-bg); border:1px solid #4A2E22; border-left:3px solid var(--ember-2); border-radius:4px 12px 12px 4px;
+    padding:11px 13px; margin-bottom:9px}
+  .trap .h{display:flex; align-items:center; gap:7px; color:var(--ember-2); font-size:13px; font-weight:600; margin-bottom:3px}
+  .trap .note{font-size:12.5px; color:#D9C9B4; line-height:1.55}
+
+  /* 补强 */
+  .fix{display:flex; gap:11px; padding:11px 2px; border-top:1px dashed var(--line)}
+  .fix:first-child{border-top:none}
+  .fix .b{width:22px; height:22px; flex:none; border-radius:6px; border:1px solid var(--brass-dim); color:var(--brass);
+    display:grid; place-items:center; font-family:var(--ui); font-weight:600; font-size:11px}
+  .fix .tx{font-size:13.5px; line-height:1.55}
+  .fix .tx b{color:var(--brass-2); font-weight:600}
+
+  .actions{position:sticky; bottom:0; display:flex; gap:10px; padding:12px 0 calc(env(safe-area-inset-bottom) + 16px);
+    margin-top:18px; background:linear-gradient(transparent, var(--ink) 30%)}
+  .actions button{flex:1; border:none; cursor:pointer; font-family:var(--cn); font-size:14px; padding:13px; border-radius:12px; transition:.18s}
+  .actions button:active{transform:scale(.97)}
+  .a-share{background:var(--brass); color:#1A1710; font-weight:600}
+  .a-ghost{background:var(--ink-2); color:var(--mist); border:1px solid var(--line)!important}
+
+  .toast{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 90px); transform:translateX(-50%);
+    background:var(--ink-3); color:var(--text); border:1px solid var(--line); padding:10px 18px; border-radius:22px;
+    font-size:13px; z-index:90; opacity:0; transition:.3s; pointer-events:none}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-6px)}
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important; transition-duration:.01ms!important}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">检</div>
+      <h1>决策体检</h1>
+      <div class="tagx">GPA · IPO SCORECARD</div>
+    </div>
+  </header>
+
+  <!-- 输入屏 -->
+  <section class="intro" id="intro">
+    <div class="eye">决策上会前 · 自检与 REVIEW</div>
+    <h2>把一份决策草案丢进来<br><em>体检一下</em>再拍板</h2>
+    <p>它按王嘉陵《决策思维》的六维给你的决策打分，画出"内容 × 过程"定位，标红最弱的环节，告诉你上会前还差哪几口气。也适合快速 review 下属交上来的决策。</p>
+    <div class="draftbox">
+      <textarea id="draft" placeholder="把你的决策草案粘进来或说出来——打算做什么、为什么、考虑过哪些方案、谁拍板，有多少写多少，越真实诊断越准。"></textarea>
+      <div class="barrow">
+        <span class="hint">越完整，体检越准</span>
+        <button class="mic" id="micBtn" aria-label="语音输入">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3.5M9 20.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="introfoot">
+      <div class="row2">
+        <button class="btn-primary" id="checkBtn" disabled>开始体检</button>
+        <button class="btn-ghost" id="sampleBtn">填个示例</button>
+      </div>
+      <div class="credit">基于王嘉陵《决策思维》GPA·IPO 框架 · 仅供参考，决定由你做</div>
+    </div>
+  </section>
+
+  <!-- 加载屏 -->
+  <section class="loading hidden" id="loading">
+    <div class="scanner"><b>GPA<br>IPO</b></div>
+    <div class="loadmsg" id="loadmsg">正在读取决策草案…</div>
+  </section>
+
+  <!-- 结果屏 -->
+  <section class="result" id="result"></section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (t,c) => { const e=document.createElement(t); if(c) e.className=c; return e; };
+
+/* ===== 大模型接口配置（改这里即可切换或接入代理） ===== */
+const API_URL = "https://api.deepseek.com/chat/completions"; // ⚠ 浏览器直连会被 CORS 拦截，正式使用请改成你自己的代理地址
+const API_KEY = "sk-9307fc5e0fdd4150946674e1ab5f2a9a";        // ⚠ 明文写在前端，任何拿到此文件的人都能看到。仅供本地测试，用完请到 DeepSeek 后台重置
+const MODEL   = "deepseek-v4-pro";
+/* ===================================================== */
+
+const DIMS=[
+  {k:"G",  grp:"content", L:"G", name:"目标"},
+  {k:"P",  grp:"content", L:"P", name:"优先级"},
+  {k:"A",  grp:"content", L:"A", name:"可选方案"},
+  {k:"I",  grp:"process", L:"I", name:"信息"},
+  {k:"PE", grp:"process", L:"P", name:"人员"},
+  {k:"O",  grp:"process", L:"O", name:"客观推理"},
+];
+
+/* ---------------- 提示词 ---------------- */
+function checkupPrompt(){
+  return [
+"你是「决策体检师」，基于王嘉陵《决策思维》GPA·IPO 框架，给高管已经想好的「决策草案」做体检打分。你只评估、不替他做决定。",
+"",
+"六个维度（0-100 打分，草案完全没涉及该维=很低分，越具体越扎实分越高）：",
+"· G 目标：是不是真目标而非手段？是否清晰可衡量？",
+"· P 优先级：在'既要又要'里排过序吗？讲清了最看重什么、愿意牺牲什么吗？",
+"· A 可选方案：有没有≥2个真备选？讲了各自的资源投入与取舍吗？只有一个方案就要低分。",
+"· I 信息：依据充分吗？是不是只挑了支持自己结论的信息（确认偏误）？有没有关键数据缺口？",
+"· PE 人员：考虑了该参与决策、该被知会、会受影响的人了吗？谁拍板说清了吗？",
+"· O 客观推理：有没有把方案推到结论的逻辑链，还是'先干起来再说'式拍脑袋？",
+"",
+"对每一维：给 score(0-100)，写一句**针对这份草案的具体诊断**(note，不要空话套话)，再给一句**上会前要补什么**的具体动作(fix，最好是一个该问自己的问题)。",
+"识别草案暴露的决策陷阱(traps)，指出它在草案里的具体表现。常见：唯一方案陷阱、确认偏误、目标手段混淆、优先级缺失/既要又要、漏掉关键人、沉没成本、仓促决定、过度自信、锚定。没有就给空数组。",
+"最后给一句整体判断(verdict)：这个决策现在能不能上会、最该补哪里。",
+"",
+"严格只输出一个 JSON 对象，无前后缀、无 markdown、无代码块。结构：",
+'{',
+'  "title":"用一句话概括这个决策（从草案提炼）",',
+'  "dimensions":{',
+'    "G":{"score":0,"note":"","fix":""},',
+'    "P":{"score":0,"note":"","fix":""},',
+'    "A":{"score":0,"note":"","fix":""},',
+'    "I":{"score":0,"note":"","fix":""},',
+'    "PE":{"score":0,"note":"","fix":""},',
+'    "O":{"score":0,"note":"","fix":""}',
+'  },',
+'  "traps":[{"name":"陷阱名","note":"在草案里的具体表现"}],',
+'  "verdict":"整体判断一句话"',
+'}'
+  ].join("\n");
+}
+
+/* ---------------- API（DeepSeek · OpenAI 兼容格式） ---------------- */
+async function callLLM(system, messages){
+  const res = await fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+API_KEY},
+    body:JSON.stringify({ model:MODEL, messages:[{role:"system",content:system},...messages], max_tokens:2000, temperature:0.2, stream:false })
+  });
+  if(!res.ok){ let d=""; try{ const e=await res.json(); d=(e.error&&e.error.message)||""; }catch(_){}
+    throw new Error("HTTP "+res.status+(d?(" · "+d):"")); }
+  const data=await res.json();
+  const msg=data.choices&&data.choices[0]&&data.choices[0].message;
+  return ((msg&&msg.content)||"").trim();
+}
+function parseJSON(raw){
+  let t=raw.replace(/```json|```/g,"").trim();
+  const a=t.indexOf("{"), b=t.lastIndexOf("}");
+  if(a>=0&&b>=0) t=t.slice(a,b+1);
+  return JSON.parse(t);
+}
+async function getStructured(system, messages){
+  let raw=await callLLM(system, messages);
+  try{ return parseJSON(raw); }
+  catch(_){
+    raw=await callLLM(system,[...messages,{role:"assistant",content:raw},
+      {role:"user",content:"上面的回复不是合法 JSON。只输出那个 JSON 对象本身，从 { 开始到 } 结束，不要任何解释、前后缀或代码块。"}]);
+    return parseJSON(raw);
+  }
+}
+
+/* ---------------- 体检主流程 ---------------- */
+let loadTimer=null;
+const LOAD_MSGS=["正在读取决策草案…","核对目标与优先级…","清点可选方案与取舍…","检查信息是否偏食…","盘点相关人员与拍板人…","评估推理链是否成立…","汇总决策健康度…"];
+function startLoading(){
+  $("#intro").classList.add("hidden");
+  $("#result").style.display="none";
+  $("#loading").classList.remove("hidden");
+  let i=0; $("#loadmsg").textContent=LOAD_MSGS[0];
+  loadTimer=setInterval(()=>{ i=(i+1)%LOAD_MSGS.length; $("#loadmsg").textContent=LOAD_MSGS[i]; },1100);
+}
+function stopLoading(){ clearInterval(loadTimer); loadTimer=null; $("#loading").classList.add("hidden"); }
+
+async function runCheckup(){
+  const draft=$("#draft").value.trim();
+  if(!draft || draft.length<6){ toast("先把决策草案写得具体些"); return; }
+  stopVoice();
+  startLoading();
+  try{
+    const data=await getStructured(checkupPrompt(), [{role:"user", content:"这是我的决策草案，请体检打分：\n\n"+draft}]);
+    stopLoading();
+    renderCard(data);
+  }catch(e){
+    stopLoading(); console.error(e);
+    $("#intro").classList.remove("hidden");
+    toast("体检失败，可能是网络或返回异常，请重试");
+  }
+}
+
+/* ---------------- 渲染评分卡 ---------------- */
+function clamp(n){ n=Math.round(Number(n)); return isNaN(n)?0:Math.max(0,Math.min(100,n)); }
+function tierClass(s){ return s>=70?"hi":(s>=45?"mid":"lo"); }
+function bandOf(s){
+  if(s>=80) return {t:"健康，可以上会", c:"var(--brass-2)"};
+  if(s>=65) return {t:"尚可，但有短板要补", c:"var(--brass)"};
+  if(s>=50) return {t:"偏弱，建议补强再定", c:"var(--ember)"};
+  return {t:"高风险，先别急着拍板", c:"var(--ember-2)"};
+}
+
+function renderCard(data){
+  const D=data.dimensions||{};
+  const get=k=>clamp((D[k]&&D[k].score)||0);
+  const scores={}; DIMS.forEach(d=>scores[d.k]=get(d.k));
+  const content=Math.round((scores.G+scores.P+scores.A)/3);
+  const process=Math.round((scores.I+scores.PE+scores.O)/3);
+  const overall=Math.round((scores.G+scores.P+scores.A+scores.I+scores.PE+scores.O)/6);
+  const band=bandOf(overall);
+
+  const card=el("div","card");
+
+  // 标题
+  const ttl=el("div","ttl");
+  ttl.innerHTML='<span class="lab">决策体检报告</span>'+escapeHtml(data.title||"你的决策");
+  card.appendChild(ttl);
+
+  // 总分仪表（SVG 环）
+  const gauge=el("div","gauge");
+  const dash=Math.round(overall/100*264);
+  gauge.innerHTML=
+    '<div class="ring"><svg viewBox="0 0 100 100" width="92" height="92">'+
+      '<circle cx="50" cy="50" r="42" fill="none" stroke="#222632" stroke-width="9"/>'+
+      '<circle cx="50" cy="50" r="42" fill="none" stroke="'+band.c+'" stroke-width="9" stroke-linecap="round" '+
+        'stroke-dasharray="'+dash+' 264" transform="rotate(-90 50 50)"/>'+
+    '</svg><div class="num"><b style="color:'+band.c+'">'+overall+'</b><span>/ 100</span></div></div>'+
+    '<div class="meta"><div class="band" style="color:'+band.c+'">'+band.t+'</div>'+
+    '<div class="verdict">'+escapeHtml(data.verdict||"")+'</div></div>';
+  card.appendChild(gauge);
+
+  // 双轴象限
+  card.appendChild(seclab("内容 × 过程 定位"));
+  const aw=el("div","axiswrap");
+  aw.innerHTML=
+    '<div class="axisnums">'+
+      '<div class="ax"><div class="t">内容 GPA · 想得对</div><div class="v '+('s-'+tierClass(content))+'">'+content+'<small> /100</small></div></div>'+
+      '<div class="ax"><div class="t">过程 IPO · 做得稳</div><div class="v '+('s-'+tierClass(process))+'">'+process+'<small> /100</small></div></div>'+
+    '</div>'+ quadrantSVG(content, process);
+  card.appendChild(aw);
+
+  // 六维拆解
+  card.appendChild(seclab("六维拆解"));
+  const dg=el("div","dimgrp");
+  dg.appendChild(groupHead("内容 GPA"));
+  DIMS.filter(d=>d.grp==="content").forEach(d=>dg.appendChild(dimRow(d, scores[d.k], D[d.k]||{})));
+  dg.appendChild(groupHead("过程 IPO"));
+  DIMS.filter(d=>d.grp==="process").forEach(d=>dg.appendChild(dimRow(d, scores[d.k], D[d.k]||{})));
+  card.appendChild(dg);
+
+  // 陷阱
+  const traps=(data.traps||[]).filter(t=>t&&t.name);
+  if(traps.length){
+    card.appendChild(seclab("发现的决策陷阱"));
+    traps.forEach(t=>{
+      const tp=el("div","trap");
+      tp.innerHTML='<div class="h">⚠ '+escapeHtml(t.name)+'</div><div class="note">'+escapeHtml(t.note||"")+'</div>';
+      card.appendChild(tp);
+    });
+  }
+
+  // 补强建议（薄弱与中等维度，按分数升序）
+  const weakDims=DIMS.map(d=>({d,s:scores[d.k],fix:(D[d.k]&&D[d.k].fix)||""}))
+    .filter(x=>x.s<70 && x.fix).sort((a,b)=>a.s-b.s);
+  if(weakDims.length){
+    card.appendChild(seclab("上会前先补这几口气"));
+    const box=el("div");
+    weakDims.forEach(x=>{
+      const f=el("div","fix");
+      f.innerHTML='<div class="b">'+x.d.L+'</div><div class="tx"><b>'+escapeHtml(x.d.name)+'</b>　'+escapeHtml(x.fix)+'</div>';
+      box.appendChild(f);
+    });
+    card.appendChild(box);
+  }
+
+  // 渲染
+  const result=$("#result");
+  result.innerHTML="";
+  result.appendChild(card);
+
+  const actions=el("div","actions");
+  const share=el("button","a-share"); share.textContent="分享图片"; share.onclick=()=>shareAsImage(data.title||"决策体检", share);
+  const again=el("button","a-ghost"); again.textContent="改草案重测"; again.onclick=backToIntro;
+  actions.appendChild(share); actions.appendChild(again);
+  result.appendChild(actions);
+
+  result.style.display="block";
+  // 触发进度条动画
+  requestAnimationFrame(()=>{ result.querySelectorAll(".fill").forEach(f=>{ f.style.width=f.dataset.w+"%"; }); });
+  window.scrollTo({top:0});
+}
+
+function seclab(t){ const s=el("div","seclab"); s.textContent=t; return s; }
+function groupHead(t){ const g=el("div","gh"); g.textContent=t; return g; }
+function dimRow(d, score, info){
+  const tc=tierClass(score), weak=score<45;
+  const row=el("div","dim"+(weak?" weak":""));
+  row.innerHTML=
+    '<div class="hd"><div class="bdg">'+d.L+'</div><div class="nm">'+d.name+'</div>'+
+      (weak?'<div class="flag">⚑ 薄弱</div>':'')+
+      '<div class="sc s-'+tc+'">'+score+'</div></div>'+
+    '<div class="track"><div class="fill bg-'+tc+'" data-w="'+score+'" style="width:0%"></div></div>'+
+    '<div class="note">'+escapeHtml(info.note||"—")+'</div>';
+  return row;
+}
+
+// 内容×过程 象限图
+function quadrantSVG(content, process){
+  const W=300,H=300,pad=40, pw=W-pad*2, ph=H-pad*2;
+  const cx=pad + process/100*pw;
+  const cy=pad + (100-content)/100*ph;
+  const mx=pad+pw/2, my=pad+ph/2;
+  const txt=(x,y,s,anchor,fill,size)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+fill+'" font-family="Space Grotesk,sans-serif" font-size="'+size+'">'+s+'</text>';
+  return '<svg class="quad" viewBox="0 0 '+W+' '+H+'">'+
+    '<rect x="'+pad+'" y="'+pad+'" width="'+pw+'" height="'+ph+'" rx="10" fill="#13151C" stroke="#2C313F"/>'+
+    // 右上高亮区
+    '<rect x="'+mx+'" y="'+pad+'" width="'+(pw/2)+'" height="'+(ph/2)+'" fill="rgba(201,162,75,.06)"/>'+
+    '<line x1="'+mx+'" y1="'+pad+'" x2="'+mx+'" y2="'+(pad+ph)+'" stroke="#2C313F" stroke-dasharray="3 4"/>'+
+    '<line x1="'+pad+'" y1="'+my+'" x2="'+(pad+pw)+'" y2="'+my+'" stroke="#2C313F" stroke-dasharray="3 4"/>'+
+    // 象限角标
+    txt(mx+pw/4, pad+15, "想得透 · 做得实", "middle", "#C9A24B", "9")+
+    txt(pad+pw/4, pad+15, "方向对 · 过程虚", "middle", "#6E7480", "9")+
+    txt(mx+pw/4, pad+ph-7, "很周到 · 方向存疑", "middle", "#6E7480", "9")+
+    txt(pad+pw/4, pad+ph-7, "两头都偏弱", "middle", "#6E7480", "9")+
+    // 轴标
+    txt(pad+pw/2, H-12, "过程 IPO →", "middle", "#9AA0AD", "10")+
+    '<text x="14" y="'+(pad+ph/2)+'" text-anchor="middle" fill="#9AA0AD" font-family="Space Grotesk,sans-serif" font-size="10" transform="rotate(-90 14 '+(pad+ph/2)+')">内容 GPA →</text>'+
+    // 定位点
+    '<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="rgba(201,162,75,.18)"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="5.5" fill="#E2C173" stroke="#13151C" stroke-width="1.5"/>'+
+    '</svg>';
+}
+
+function backToIntro(){
+  $("#result").style.display="none";
+  $("#result").innerHTML="";
+  $("#intro").classList.remove("hidden");
+  window.scrollTo({top:0});
+}
+
+/* ---------------- 生成分享图片 ---------------- */
+let h2cLoading=null;
+function ensureH2C(){
+  if(window.html2canvas) return Promise.resolve();
+  if(h2cLoading) return h2cLoading;
+  h2cLoading=new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+    s.onload=()=>res(); s.onerror=()=>rej(new Error("html2canvas load failed"));
+    document.head.appendChild(s);
+  });
+  return h2cLoading;
+}
+function buildPoster(){
+  const src=$("#result").querySelector(".card");
+  const wrap=el("div");
+  Object.assign(wrap.style,{position:"fixed",left:"-10000px",top:"0",width:"400px",background:"#13151C"});
+  const head=el("div");
+  Object.assign(head.style,{background:"#13151C",color:"#E8E6DF",padding:"18px 20px",display:"flex",alignItems:"center",gap:"11px",borderBottom:"1px solid #2C313F"});
+  head.innerHTML='<div style="width:28px;height:28px;border:1.5px solid #C9A24B;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#C9A24B;font-family:Space Grotesk,sans-serif;font-weight:700;font-size:14px;">检</div>'+
+    '<div><div style="font-size:15px;font-weight:600;color:#E8E6DF;">决策体检</div>'+
+    '<div style="font-family:Space Grotesk,sans-serif;font-size:9px;letter-spacing:2px;color:#C9A24B;margin-top:2px;">GPA · IPO SCORECARD</div></div>';
+  const clone=src.cloneNode(true);
+  clone.style.padding="6px 18px 4px";
+  clone.querySelectorAll("*").forEach(n=>{ n.style.boxShadow="none"; n.style.animation="none"; });
+  const foot=el("div");
+  Object.assign(foot.style,{background:"#13151C",color:"#9AA0AD",padding:"13px 20px",fontSize:"10.5px",borderTop:"1px solid #2C313F"});
+  foot.innerHTML='基于王嘉陵《决策思维》GPA·IPO 框架 · 决策体检';
+  wrap.appendChild(head); wrap.appendChild(clone); wrap.appendChild(foot);
+  return wrap;
+}
+async function shareAsImage(title, btn){
+  if(btn.disabled) return;
+  const old=btn.textContent; btn.disabled=true; btn.textContent="生成中…";
+  let poster=null;
+  try{
+    await ensureH2C();
+    if(document.fonts&&document.fonts.ready){ try{ await document.fonts.ready; }catch(_){} }
+    poster=buildPoster();
+    document.body.appendChild(poster);
+    await new Promise(r=>setTimeout(r,80));
+    const canvas=await html2canvas(poster,{scale:2.5,backgroundColor:"#13151C",useCORS:true,logging:false});
+    poster.remove(); poster=null;
+    const blob=await new Promise(r=>canvas.toBlob(r,"image/png",0.95));
+    if(!blob) throw new Error("toBlob 失败");
+    const file=new File([blob],"决策体检报告.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:"决策体检报告",text:title+"（决策体检）"});
+      toast("已调起分享");
+    }else{
+      const url=URL.createObjectURL(blob);
+      const a=el("a"); a.href=url; a.download="决策体检报告.png"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),3000);
+      toast("图片已保存到下载");
+    }
+  }catch(e){
+    if(poster) poster.remove();
+    if(e&&e.name==="AbortError"){}
+    else{ console.error(e); toast("生成图片失败，请重试"); }
+  }finally{ btn.disabled=false; btn.textContent=old; }
+}
+
+/* ---------------- 语音录入 ---------------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recog=null, listening=false, voiceBase="";
+function setMic(on){
+  listening=on; const b=$("#micBtn"); if(!b) return;
+  b.classList.toggle("rec", on);
+}
+function stopVoice(){ if(recog&&listening){ try{ recog.stop(); }catch(_){} } setMic(false); }
+function initRecog(){
+  if(!SR) return null;
+  const r=new SR(); r.lang="zh-CN"; r.continuous=true; r.interimResults=true;
+  r.onresult=(e)=>{
+    let interim="",finals="";
+    for(let i=e.resultIndex;i<e.results.length;i++){ const seg=e.results[i][0].transcript;
+      if(e.results[i].isFinal) finals+=seg; else interim+=seg; }
+    if(finals) voiceBase+=finals;
+    const t=$("#draft"); t.value=voiceBase+interim; refreshCheckBtn();
+  };
+  r.onerror=(e)=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") toast("麦克风未授权，请在浏览器允许后重试");
+    else if(e.error!=="no-speech"&&e.error!=="aborted") toast("语音识别出错："+e.error); setMic(false); };
+  r.onend=()=>setMic(false);
+  return r;
+}
+function toggleMic(){
+  if(listening){ stopVoice(); return; }
+  if(!recog) recog=initRecog();
+  if(!recog){ toast("当前浏览器不支持语音识别，建议用 Chrome"); return; }
+  voiceBase=$("#draft").value; if(voiceBase&&!/\s$/.test(voiceBase)) voiceBase+=" ";
+  try{ recog.start(); setMic(true); }catch(_){}
+}
+
+/* ---------------- 工具与绑定 ---------------- */
+function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),1900); }
+function autosize(){ const t=$("#draft"); t.style.height="auto"; t.style.height=Math.min(t.scrollHeight, window.innerHeight*0.46)+"px"; }
+function refreshCheckBtn(){ autosize(); $("#checkBtn").disabled = $("#draft").value.trim().length<6; }
+
+const SAMPLE="我们打算把 AI 智学会员的价格从 199 降到 99，先把用户量做起来。降价应该能带来更多注册，转化率说不定也能跟着涨。我觉得便宜了大家就更愿意试，竞品最近也在打价格战。计划下个月就上线，先干起来再说，效果不好再调。";
+
+$("#draft").addEventListener("input", refreshCheckBtn);
+$("#checkBtn").onclick=runCheckup;
+$("#sampleBtn").onclick=()=>{ $("#draft").value=SAMPLE; refreshCheckBtn(); $("#draft").focus(); };
+$("#micBtn").onclick=()=>{ if(!SR){ $("#micBtn").style.display="none"; toast("当前浏览器不支持语音识别"); return; } toggleMic(); };
+if(!SR){ const mb=$("#micBtn"); if(mb) mb.style.display="none"; }
+</script>
